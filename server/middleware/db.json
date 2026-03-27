@@ -1,0 +1,75 @@
+{
+  "users": [
+    {
+      "id": 1774018459594,
+      "username": "test",
+      "password": "$2a$10$ecYUmznBrthnU08jMxdage1ChAKFA4Ef2nfr.SFnkVnpv5dSDU37e",
+      "created_at": "2026-03-20T14:54:19.594Z"
+    },
+    {
+      "id": 1774019888900,
+      "username": "admin",
+      "password": "$2a$10$JCTGrGCp0A.w3Ui/Bejh..DjSr5cESxL/8GIdMsDfct7FsM/5NF9K",
+      "created_at": "2026-03-20T15:18:08.900Z"
+    },
+    {
+      "id": 1774021078759,
+      "username": "test2",
+      "password": "$2a$10$5tRnC79KquCdiKEDm.x44.LXzRRzfpJaUNbgoiWDlP94vPUKygs4q",
+      "created_at": "2026-03-20T15:37:58.759Z"
+    }
+  ],
+  "finances": [
+    {
+      "id": "1774021085598",
+      "user_id": 1774021078759,
+      "type": "expense",
+      "data": {
+        "amount": "100",
+        "category": "food",
+        "date": "2026-03-20",
+        "note": "test"
+      },
+      "month": "2026-03"
+    },
+    {
+      "id": "1774062610263",
+      "user_id": 1774019888900,
+      "type": "expense",
+      "data": {
+        "amount": "294.5",
+        "category": "utility",
+        "date": "2026-03-21",
+        "note": "燃气",
+        "id": "1774062614419"
+      },
+      "month": "2026-03"
+    },
+    {
+      "id": "1774062637398",
+      "user_id": 1774019888900,
+      "type": "expense",
+      "data": {
+        "amount": "30",
+        "category": "education",
+        "date": "2026-03-21",
+        "note": "minimax",
+        "id": "1774062641426"
+      },
+      "month": "2026-03"
+    },
+    {
+      "id": "1774063141063",
+      "user_id": 1774019888900,
+      "type": "income",
+      "data": {
+        "amount": "111",
+        "category": "salary",
+        "date": "2026-03-21",
+        "note": "",
+        "id": "1774063145285"
+      },
+      "month": "2026-03"
+    }
+  ]
+}

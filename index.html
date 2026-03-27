@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家庭财务管家 - 家庭收支与贷款管理</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileMenu()"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="36" height="36" rx="10" fill="url(#logo-grad)"/>
+                            <path d="M10 18.5C10 15.5 12 13 15 12.5C16.5 12.2 18 12.5 19.2 13.3L22 11V17.5C22 17.5 23.5 16.8 25 17C27 17.3 28 19 28 21C28 23 26.5 24.5 24.5 24.5C23 24.5 21.8 23.7 21.5 22.5H15.5C15.2 23.7 14 24.5 12.5 24.5C10.5 24.5 10 23 10 21.5C10 20.5 10.3 19.5 10 18.5Z" fill="white" fill-opacity="0.95"/>
+                            <path d="M15.5 17.5H21.5" stroke="white" stroke-opacity="0.5" stroke-width="1.2" stroke-linecap="round"/>
+                            <path d="M15.5 20H21.5" stroke="white" stroke-opacity="0.5" stroke-width="1.2" stroke-linecap="round"/>
+                            <circle cx="24.5" cy="21" r="1.2" fill="white" fill-opacity="0.7"/>
+                            <defs>
+                                <linearGradient id="logo-grad" x1="0" y1="0" x2="36" y2="36">
+                                    <stop stop-color="#3b82f6"/>
+                                    <stop offset="1" stop-color="#6366f1"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">FinTrack</span>
+                        <span class="logo-sub">家庭财务管家</span>
+                    </div>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>总览仪表盘</span>
+                </li>
+                <li class="nav-item" data-page="income">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>收入管理</span>
+                </li>
+                <li class="nav-item" data-page="expense">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>支出管理</span>
+                </li>
+                <li class="nav-item" data-page="loan">
+                    <i class="fas fa-landmark"></i>
+                    <span>贷款管理</span>
+                </li>
+                <li class="nav-item" data-page="borrowing">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <span>借款管理</span>
+                </li>
+                <li class="nav-item" data-page="analysis">
+                    <i class="fas fa-chart-line"></i>
+                    <span>统计分析</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="data-actions">
+                    <button class="btn-icon" onclick="exportData()" title="导出数据">
+                        <i class="fas fa-download"></i>
+                    </button>
+                    <button class="btn-icon" onclick="document.getElementById('importFile').click()" title="导入数据">
+                        <i class="fas fa-upload"></i>
+                    </button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+                    <button class="btn-icon" onclick="loadSampleData()" title="加载示例数据" style="background:rgba(59,130,246,0.25)">
+                        <i class="fas fa-database"></i>
+                    </button>
+                    <button class="btn-icon danger" onclick="clearAllData()" title="清除数据">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-left">
+                    <!-- Mobile Menu Button -->
+                    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <!-- Mobile Logo & Title -->
+                    <div class="mobile-logo">
+                        <div class="mobile-logo-icon">
+                            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="36" height="36" rx="10" fill="url(#logo-grad2)"/>
+                                <path d="M10 18.5C10 15.5 12 13 15 12.5C16.5 12.2 18 12.5 19.2 13.3L22 11V17.5C22 17.5 23.5 16.8 25 17C27 17.3 28 19 28 21C28 23 26.5 24.5 24.5 24.5C23 24.5 21.8 23.7 21.5 22.5H15.5C15.2 23.7 14 24.5 12.5 24.5C10.5 24.5 10 23 10 21.5C10 20.5 10.3 19.5 10 18.5Z" fill="white" fill-opacity="0.95"/>
+                                <path d="M15.5 17.5H21.5" stroke="white" stroke-opacity="0.5" stroke-width="1.2" stroke-linecap="round"/>
+                                <path d="M15.5 20H21.5" stroke="white" stroke-opacity="0.5" stroke-width="1.2" stroke-linecap="round"/>
+                                <circle cx="24.5" cy="21" r="1.2" fill="white" fill-opacity="0.7"/>
+                                <defs>
+                                    <linearGradient id="logo-grad2" x1="0" y1="0" x2="36" y2="36">
+                                        <stop stop-color="#3b82f6"/>
+                                        <stop offset="1" stop-color="#6366f1"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <span class="mobile-title">财务管家</span>
+                    </div>
+                    <h1 id="pageTitle">总览仪表盘</h1>
+                    <p class="subtitle" id="pageSubtitle">家庭财务状况一览</p>
+                </div>
+                <div class="header-right">
+                    <div class="month-selector">
+                        <button class="btn-nav" onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                        <span id="currentMonth">2026年3月</span>
+                        <button class="btn-nav" onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <button class="btn-icon theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="切换深色模式" aria-label="切换主题">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="btn-primary" onclick="openQuickAdd()">
+                        
+                        <i class="fas fa-plus"></i> 快速记账
+                    </button>
+                    <div class="user-menu" id="userMenu">
+                        <button class="user-avatar" onclick="toggleUserMenu()" id="userAvatarBtn">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="user-info" id="userInfoDisplay">
+                                <i class="fas fa-user-circle"></i>
+                                <span id="displayUsername">未登录</span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" onclick="handleUserAction()" id="userActionBtn">
+                                <i class="fas fa-sign-in-alt"></i>
+                                <span>登录 / 注册</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <section class="page active" id="page-dashboard">
+                <div class="summary-cards">
+                    <div class="summary-card income">
+                        <div class="card-icon"><i class="fas fa-arrow-down"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">本月收入</span>
+                            <span class="card-value" id="dashIncome">¥0</span>
+                            <span class="card-change positive" id="dashIncomeChange">+0%</span>
+                        </div>
+                    </div>
+                    <div class="summary-card expense">
+                        <div class="card-icon"><i class="fas fa-arrow-up"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">本月支出</span>
+                            <span class="card-value" id="dashExpense">¥0</span>
+                            <span class="card-change negative" id="dashExpenseChange">+0%</span>
+                        </div>
+                    </div>
+                    <div class="summary-card balance">
+                        <div class="card-icon"><i class="fas fa-coins"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">本月结余</span>
+                            <span class="card-value" id="dashBalance">¥0</span>
+                            <span class="card-change" id="dashBalanceRate">储蓄率 0%</span>
+                        </div>
+                    </div>
+                    <div class="summary-card loan">
+                        <div class="card-icon"><i class="fas fa-landmark"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">贷款总额</span>
+                            <span class="card-value" id="dashLoanTotal">¥0</span>
+                            <span class="card-change" id="dashLoanMonthly">月供 ¥0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>收支趋势</h3>
+                            <div class="chart-tabs">
+                                <button class="tab-btn active" onclick="switchTrendChart('6m')">近6月</button>
+                                <button class="tab-btn" onclick="switchTrendChart('12m')">近12月</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>支出构成</h3>
+                        </div>
+                        <div class="chart-wrap"><canvas id="expensePieChart"></canvas></div>
+                    </div>
+                    <div class="chart-card wide">
+                        <div class="chart-header">
+                            <h3>近期交易</h3>
+                            <a href="#" onclick="switchPage('income')" class="view-all">查看全部</a>
+                        </div>
+                        <div class="recent-transactions" id="recentTransactions">
+                            <div class="empty-state">
+                                <i class="fas fa-receipt"></i>
+                                <p>暂无交易记录</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Income Page -->
+            <section class="page" id="page-income">
+                <div class="page-actions">
+                    <button class="btn-primary" onclick="openIncomeModal()">
+                        <i class="fas fa-plus"></i> 添加收入
+                    </button>
+                    <div class="filter-group">
+                        <select id="incomeCategoryFilter" class="native-select-hidden" onchange="renderIncomeList()">
+                            <option value="all">全部分类</option>
+                            <option value="salary">工资薪金</option>
+                            <option value="bonus">奖金补贴</option>
+                            <option value="investment">投资收益</option>
+                            <option value="freelance">兼职副业</option>
+                            <option value="rental">租金收入</option>
+                            <option value="other">其他收入</option>
+                        </select>
+                        <div class="custom-select" data-target="incomeCategoryFilter">
+                            <button type="button" class="custom-select-trigger">
+                                <span>全部分类</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="custom-select-menu"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table" id="incomeTable">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>分类</th>
+                                <th>金额</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incomeTableBody">
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="incomeEmpty">
+                        <i class="fas fa-piggy-bank"></i>
+                        <p>暂无收入记录</p>
+                        <button class="btn-secondary" onclick="openIncomeModal()">添加第一笔收入</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Expense Page -->
+            <section class="page" id="page-expense">
+                <div class="page-actions">
+                    <button class="btn-primary" onclick="openExpenseModal()">
+                        <i class="fas fa-plus"></i> 添加支出
+                    </button>
+                    <div class="filter-group">
+                        <select id="expenseCategoryFilter" class="native-select-hidden" onchange="renderExpenseList()">
+                            <option value="all">全部分类</option>
+                            <option value="food">餐饮美食</option>
+                            <option value="transport">交通出行</option>
+                            <option value="housing">住房物业</option>
+                            <option value="shopping">购物消费</option>
+                            <option value="entertainment">休闲娱乐</option>
+                            <option value="education">教育学习</option>
+                            <option value="medical">医疗健康</option>
+                            <option value="utility">水电燃气</option>
+                            <option value="insurance">保险费用</option>
+                            <option value="transfer">转账还款</option>
+                            <option value="other">其他支出</option>
+                        </select>
+                        <div class="custom-select" data-target="expenseCategoryFilter">
+                            <button type="button" class="custom-select-trigger">
+                                <span>全部分类</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="custom-select-menu"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-table-container">
+                    <table class="data-table" id="expenseTable">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>分类</th>
+                                <th>金额</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseTableBody">
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="expenseEmpty">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>暂无支出记录</p>
+                        <button class="btn-secondary" onclick="openExpenseModal()">添加第一笔支出</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loan Page -->
+            <section class="page" id="page-loan">
+                <div class="page-actions">
+                    <button class="btn-primary" onclick="openLoanModal()">
+                        <i class="fas fa-plus"></i> 添加贷款
+                    </button>
+                </div>
+                <div class="loan-overview" id="loanOverview">
+                    <div class="loan-summary-cards">
+                        <div class="loan-stat">
+                            <span class="stat-label">贷款总额</span>
+                            <span class="stat-value" id="loanTotalAmount">¥0</span>
+                        </div>
+                        <div class="loan-stat">
+                            <span class="stat-label">已还本金</span>
+                            <span class="stat-value" id="loanPaidPrincipal">¥0</span>
+                        </div>
+                        <div class="loan-stat">
+                            <span class="stat-label">剩余本金</span>
+                            <span class="stat-value" id="loanRemaining">¥0</span>
+                        </div>
+                        <div class="loan-stat">
+                            <span class="stat-label">总利息</span>
+                            <span class="stat-value" id="loanTotalInterest">¥0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="loan-list" id="loanList"></div>
+                <div class="empty-state" id="loanEmpty" style="display:none;">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <p>暂无贷款记录</p>
+                    <button class="btn-secondary" onclick="openLoanModal()">添加贷款</button>
+                </div>
+            </section>
+
+            <!-- Borrowing Page (借款管理 - money others owe you) -->
+            <section class="page" id="page-borrowing">
+                <div class="page-actions">
+                    <button class="btn-primary" onclick="openBorrowingModal()">
+                        <i class="fas fa-plus"></i> 添加借款
+                    </button>
+                </div>
+                <div class="loan-overview" id="borrowingOverview">
+                    <div class="loan-summary-cards">
+                        <div class="loan-stat">
+                            <span class="stat-label">借款总额</span>
+                            <span class="stat-value" id="borrowingTotalAmount">¥0</span>
+                        </div>
+                        <div class="loan-stat">
+                            <span class="stat-label">已收本金</span>
+                            <span class="stat-value" id="borrowingCollectedPrincipal">¥0</span>
+                        </div>
+                        <div class="loan-stat">
+                            <span class="stat-label">待收本金</span>
+                            <span class="stat-value" id="borrowingRemaining">¥0</span>
+                        </div>
+                        <div class="loan-stat">
+                            <span class="stat-label">总利息</span>
+                            <span class="stat-value" id="borrowingTotalInterest">¥0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="loan-list" id="borrowingList"></div>
+                <div class="empty-state" id="borrowingEmpty" style="display:none;">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <p>暂无借款记录</p>
+                    <button class="btn-secondary" onclick="openBorrowingModal()">添加借款</button>
+                </div>
+            </section>
+
+            <!-- Analysis Page -->
+            <section class="page" id="page-analysis">
+                <div class="analysis-filters">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label>筛选方式</label>
+                            <select id="analysisFilterType" class="native-select-hidden" onchange="updateAnalysisFilters()">
+                                <option value="year">按年</option>
+                                <option value="month" selected>按月</option>
+                                <option value="day">按日</option>
+                            </select>
+                            <div class="custom-select" data-target="analysisFilterType">
+                                <button type="button" class="custom-select-trigger">
+                                    <span>按月</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="custom-select-menu"></div>
+                            </div>
+                        </div>
+                        <div class="filter-group" id="yearFilterGroup">
+                            <label>年份</label>
+                            <select id="analysisYear" class="native-select-hidden" onchange="refreshAnalysis()">
+                            </select>
+                            <div class="custom-select" data-target="analysisYear">
+                                <button type="button" class="custom-select-trigger">
+                                    <span>请选择年份</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="custom-select-menu"></div>
+                            </div>
+                        </div>
+                        <div class="filter-group" id="monthFilterGroup">
+                            <label>月份</label>
+                            <select id="analysisMonth" class="native-select-hidden" onchange="refreshAnalysis()">
+                                <option value="all">全年</option>
+                                <option value="01">1月</option>
+                                <option value="02">2月</option>
+                                <option value="03">3月</option>
+                                <option value="04">4月</option>
+                                <option value="05">5月</option>
+                                <option value="06">6月</option>
+                                <option value="07">7月</option>
+                                <option value="08">8月</option>
+                                <option value="09">9月</option>
+                                <option value="10">10月</option>
+                                <option value="11">11月</option>
+                                <option value="12">12月</option>
+                            </select>
+                            <div class="custom-select" data-target="analysisMonth">
+                                <button type="button" class="custom-select-trigger">
+                                    <span>全年</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="custom-select-menu"></div>
+                            </div>
+                        </div>
+                        <div class="filter-group" id="dayFilterGroup" style="display:none">
+                            <label>日期</label>
+                            <input type="date" id="analysisDay" onchange="refreshAnalysis()">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analysis-summary-cards">
+                    <div class="summary-card income">
+                        <div class="card-icon"><i class="fas fa-arrow-down"></i></div>
+                        <div class="card-info">
+                            <span class="card-label" id="analysisIncomeLabel">收入总计</span>
+                            <span class="card-value" id="analysisIncomeTotal">¥0</span>
+                        </div>
+                    </div>
+                    <div class="summary-card expense">
+                        <div class="card-icon"><i class="fas fa-arrow-up"></i></div>
+                        <div class="card-info">
+                            <span class="card-label" id="analysisExpenseLabel">支出总计</span>
+                            <span class="card-value" id="analysisExpenseTotal">¥0</span>
+                        </div>
+                    </div>
+                    <div class="summary-card balance">
+                        <div class="card-icon"><i class="fas fa-coins"></i></div>
+                        <div class="card-info">
+                            <span class="card-label">结余</span>
+                            <span class="card-value" id="analysisBalance">¥0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>收支对比</h3>
+                        </div>
+                        <div class="chart-wrap"><canvas id="yearlyBarChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>支出分类占比</h3>
+                        </div>
+                        <div class="chart-wrap"><canvas id="expenseCategoryChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>收入来源分布</h3>
+                        </div>
+                        <div class="chart-wrap"><canvas id="incomeSourceChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>储蓄率趋势</h3>
+                        </div>
+                        <div class="chart-wrap"><canvas id="savingsRateChart"></canvas></div>
+                    </div>
+                    <div class="chart-card wide">
+                        <div class="chart-header">
+                            <h3>贷款还款进度</h3>
+                        </div>
+                        <div class="chart-wrap"><canvas id="loanProgressChart"></canvas></div>
+                    </div>
+                    <div class="chart-card wide">
+                        <div class="chart-header">
+                            <h3>财务健康评分</h3>
+                        </div>
+                        <div class="health-score-container" id="healthScore">
+                            <div class="score-circle">
+                                <span class="score-number" id="healthScoreNumber">--</span>
+                                <span class="score-label">分</span>
+                            </div>
+                            <div class="score-details" id="healthDetails">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+        </main>
+    </div>
+
+    <!-- Quick Add Modal -->
+    <div class="modal-overlay" id="quickAddModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>快速记账</h3>
+                <button class="btn-close" onclick="closeModal('quickAddModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="quick-type-toggle">
+                    <button class="type-btn active" data-type="expense" onclick="toggleQuickType('expense')">
+                        <i class="fas fa-arrow-up"></i> 支出
+                    </button>
+                    <button class="type-btn" data-type="income" onclick="toggleQuickType('income')">
+                        <i class="fas fa-arrow-down"></i> 收入
+                    </button>
+                </div>
+                <form id="quickAddForm" onsubmit="submitQuickAdd(event)">
+                    <div class="form-group">
+                        <label>金额</label>
+                        <div class="amount-input">
+                            <span class="currency">¥</span>
+                            <input type="number" id="quickAmount" step="0.01" min="0" required placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <div class="category-grid" id="quickCategories">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>日期</label>
+                        <input type="date" id="quickDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>备注</label>
+                        <input type="text" id="quickNote" placeholder="可选备注">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Income Modal -->
+    <div class="modal-overlay" id="incomeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="incomeModalTitle">添加收入</h3>
+                <button class="btn-close" onclick="closeModal('incomeModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="incomeForm" onsubmit="submitIncome(event)">
+                    <input type="hidden" id="incomeEditId">
+                    <div class="form-group">
+                        <label>金额</label>
+                        <div class="amount-input">
+                            <span class="currency">¥</span>
+                            <input type="number" id="incomeAmount" step="0.01" min="0" required placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <input type="hidden" id="incomeCategory">
+                        <div class="category-grid" id="incomeCategoryGrid">
+                            <button type="button" class="category-btn" data-category="salary" onclick="selectIncomeCategory('salary')">
+                                <i class="fas fa-briefcase"></i>
+                                <span>工资薪金</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="bonus" onclick="selectIncomeCategory('bonus')">
+                                <i class="fas fa-gift"></i>
+                                <span>奖金补贴</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="investment" onclick="selectIncomeCategory('investment')">
+                                <i class="fas fa-chart-line"></i>
+                                <span>投资收益</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="freelance" onclick="selectIncomeCategory('freelance')">
+                                <i class="fas fa-laptop"></i>
+                                <span>兼职副业</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="rental" onclick="selectIncomeCategory('rental')">
+                                <i class="fas fa-home"></i>
+                                <span>租金收入</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="other" onclick="selectIncomeCategory('other')">
+                                <i class="fas fa-ellipsis-h"></i>
+                                <span>其他收入</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>日期</label>
+                        <input type="date" id="incomeDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>备注</label>
+                        <input type="text" id="incomeNote" placeholder="可选备注">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div class="modal-overlay" id="expenseModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="expenseModalTitle">添加支出</h3>
+                <button class="btn-close" onclick="closeModal('expenseModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="expenseForm" onsubmit="submitExpense(event)">
+                    <input type="hidden" id="expenseEditId">
+                    <div class="form-group">
+                        <label>金额</label>
+                        <div class="amount-input">
+                            <span class="currency">¥</span>
+                            <input type="number" id="expenseAmount" step="0.01" min="0" required placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <input type="hidden" id="expenseCategory">
+                        <div class="category-grid" id="expenseCategoryGrid">
+                            <button type="button" class="category-btn" data-category="food" onclick="selectExpenseCategory('food')">
+                                <i class="fas fa-utensils"></i>
+                                <span>餐饮美食</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="transport" onclick="selectExpenseCategory('transport')">
+                                <i class="fas fa-car"></i>
+                                <span>交通出行</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="housing" onclick="selectExpenseCategory('housing')">
+                                <i class="fas fa-home"></i>
+                                <span>住房物业</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="shopping" onclick="selectExpenseCategory('shopping')">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span>购物消费</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="entertainment" onclick="selectExpenseCategory('entertainment')">
+                                <i class="fas fa-gamepad"></i>
+                                <span>休闲娱乐</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="education" onclick="selectExpenseCategory('education')">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>教育学习</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="medical" onclick="selectExpenseCategory('medical')">
+                                <i class="fas fa-hospital"></i>
+                                <span>医疗健康</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="utility" onclick="selectExpenseCategory('utility')">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>水电燃气</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="insurance" onclick="selectExpenseCategory('insurance')">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>保险费用</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="transfer" onclick="selectExpenseCategory('transfer')">
+                                <i class="fas fa-exchange-alt"></i>
+                                <span>转账还款</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="other" onclick="selectExpenseCategory('other')">
+                                <i class="fas fa-ellipsis-h"></i>
+                                <span>其他支出</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>日期</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>备注</label>
+                        <input type="text" id="expenseNote" placeholder="可选备注">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Modal -->
+    <div class="modal-overlay" id="loanModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 id="loanModalTitle">添加贷款</h3>
+                <button class="btn-close" onclick="closeModal('loanModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loanForm" onsubmit="submitLoan(event)">
+                    <input type="hidden" id="loanEditId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>贷款名称</label>
+                            <input type="text" id="loanName" required placeholder="如：住房贷款">
+                        </div>
+                        <div class="form-group">
+                            <label>贷款类型</label>
+                            <select id="loanType" class="native-select-hidden" required>
+                                <option value="mortgage">房贷</option>
+                                <option value="car">车贷</option>
+                                <option value="personal">个人消费贷</option>
+                                <option value="education">教育贷款</option>
+                                <option value="business">经营贷款</option>
+                                <option value="other">其他贷款</option>
+                            </select>
+                            <div class="custom-select" data-target="loanType">
+                                <button type="button" class="custom-select-trigger">
+                                    <span>房贷</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="custom-select-menu"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>贷款总额</label>
+                            <div class="amount-input">
+                                <span class="currency">¥</span>
+                                <input type="number" id="loanAmount" step="0.01" min="0" required placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>年利率 (%)</label>
+                            <input type="number" id="loanRate" step="0.01" min="0" required placeholder="4.90">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>贷款期限 (月)</label>
+                            <input type="number" id="loanTerm" min="1" required placeholder="360">
+                        </div>
+                        <div class="form-group">
+                            <label>还款方式</label>
+                            <select id="loanMethod" class="native-select-hidden" required>
+                                <option value="equal">等额本息</option>
+                                <option value="principal">等额本金</option>
+                            </select>
+                            <div class="custom-select" data-target="loanMethod">
+                                <button type="button" class="custom-select-trigger">
+                                    <span>等额本息</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="custom-select-menu"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>起始日期</label>
+                            <input type="date" id="loanStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>已还期数</label>
+                            <input type="number" id="loanPaidMonths" min="0" value="0" placeholder="0">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Borrowing Modal (借款管理) -->
+    <div class="modal-overlay" id="borrowingModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3 id="borrowingModalTitle">添加借款</h3>
+                <button class="btn-close" onclick="closeModal('borrowingModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="borrowingForm" onsubmit="submitBorrowing(event)">
+                    <input type="hidden" id="borrowingEditId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>借款人</label>
+                            <input type="text" id="borrowingBorrower" required placeholder="如：张三">
+                        </div>
+                        <div class="form-group">
+                            <label>借款描述</label>
+                            <input type="text" id="borrowingName" required placeholder="如：购房借款">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>借款总额</label>
+                            <div class="amount-input">
+                                <span class="currency">¥</span>
+                                <input type="number" id="borrowingAmount" step="0.01" min="0" required placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>年利率 (%)</label>
+                            <input type="number" id="borrowingRate" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>借款期限 (月)</label>
+                            <input type="number" id="borrowingTerm" min="1" required placeholder="12">
+                        </div>
+                        <div class="form-group">
+                            <label>还款方式</label>
+                            <select id="borrowingMethod" class="native-select-hidden" required>
+                                <option value="equal">等额本息</option>
+                                <option value="principal">等额本金</option>
+                                <option value="lump">到期一次性还本付息</option>
+                            </select>
+                            <div class="custom-select" data-target="borrowingMethod">
+                                <button type="button" class="custom-select-trigger">
+                                    <span>等额本息</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="custom-select-menu"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>借款日期</label>
+                            <input type="date" id="borrowingStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>已收期数</label>
+                            <input type="number" id="borrowingCollectedMonths" min="0" value="0" placeholder="0">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Detail Modal -->
+    <div class="modal-overlay" id="loanDetailModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3>贷款详情</h3>
+                <button class="btn-close" onclick="closeModal('loanDetailModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="loanDetailContent">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Custom Confirm Dialog -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal modal-confirm">
+            <div class="confirm-icon" id="confirmIcon">
+                <i class="fas fa-question-circle"></i>
+            </div>
+            <p class="confirm-message" id="confirmMessage">确定执行此操作？</p>
+            <div class="confirm-actions">
+                <button class="btn-secondary" id="confirmCancel">取消</button>
+                <button class="btn-danger" id="confirmOk">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal modal-login">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h3>家庭财务管家</h3>
+                <p>登录以同步您的财务数据</p>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm" onsubmit="submitLogin(event)">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="loginUsername" required placeholder="请输入用户名" autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="loginPassword" required placeholder="请输入密码" autocomplete="current-password">
+                        </div>
+                    </div>
+                    <div class="form-group" id="registerEmailGroup" style="display:none">
+                        <label>邮箱</label>
+                        <div class="input-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="loginEmail" placeholder="请输入邮箱">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary full-width" id="loginBtn">登 录</button>
+                    <div class="login-switch">
+                        <span id="loginSwitchText">还没有账号？</span>
+                        <a href="#" onclick="toggleLoginMode(event)" id="loginSwitchLink">立即注册</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-tabbar" id="mobileTabbar">
+        <button class="mobile-tab active" data-page="dashboard" aria-label="总览">
+            <i class="fas fa-chart-pie"></i>
+            <span>总览</span>
+        </button>
+        <button class="mobile-tab" data-page="income" aria-label="收入">
+            <i class="fas fa-arrow-down"></i>
+            <span>收入</span>
+        </button>
+        <button class="mobile-tab" data-page="expense" aria-label="支出">
+            <i class="fas fa-arrow-up"></i>
+            <span>支出</span>
+        </button>
+        <button class="mobile-tab" data-page="analysis" aria-label="分析">
+            <i class="fas fa-chart-line"></i>
+            <span>分析</span>
+        </button>
+    </nav>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

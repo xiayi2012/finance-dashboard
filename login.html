@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 家庭财务管家</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        /* Desktop Layout - Full screen */
+        .login-container {
+            display: flex;
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            background: #fff;
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: none;
+        }
+        
+        @media (min-width: 769px) {
+            .login-container {
+                max-width: 100%;
+            }
+        }
+
+        /* Left Side - Branding */
+        .login-brand {
+            flex: 1;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #2563eb 100%);
+            padding: 60px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-brand::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: pulse 15s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 32px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .brand-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-subtitle {
+            font-size: 16px;
+            opacity: 0.85;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .brand-features {
+            list-style: none;
+        }
+
+        .brand-features li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .brand-features li i {
+            width: 24px;
+            height: 24px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        /* Right Side - Form */
+        .login-form-section {
+            flex: 1;
+            padding: 60px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #fff;
+        }
+
+        .form-header {
+            margin-bottom: 36px;
+        }
+
+        .form-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .login-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .login-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .login-tab.active {
+            background: #fff;
+            color: #2563eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .login-tab:hover:not(.active) {
+            color: #475569;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            color: #1e293b;
+            transition: all 0.2s ease;
+            background: #fff;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+        .form-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 12px;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+            transform: translateY(-2px);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .demo-hint {
+            text-align: center;
+            margin-top: 24px;
+            padding: 16px;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 12px;
+            font-size: 13px;
+            color: #64748b;
+            border: 1px solid #bae6fd;
+        }
+
+        .demo-hint strong {
+            color: #0284c7;
+        }
+
+        .login-divider {
+            text-align: center;
+            margin: 24px 0;
+            color: #94a3b8;
+            font-size: 13px;
+            position: relative;
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .login-divider::before { left: 0; }
+        .login-divider::after { right: 0; }
+
+        .login-guest {
+            text-align: center;
+        }
+
+        .login-guest a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 12px 24px;
+            display: inline-block;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .login-guest a:hover {
+            background: #f1f5f9;
+            text-decoration: underline;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: -12px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #fef2f2;
+            border-radius: 8px;
+            display: none;
+            border: 1px solid #fecaca;
+        }
+
+        /* Mobile Layout */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                align-items: flex-start;
+            }
+
+            .login-container {
+                flex-direction: column;
+                max-width: 100%;
+                min-height: 100vh;
+                border-radius: 0;
+            }
+
+            .login-brand {
+                padding: 40px 32px;
+                text-align: center;
+            }
+
+            .brand-logo {
+                width: 64px;
+                height: 64px;
+                font-size: 28px;
+                margin: 0 auto 20px;
+            }
+
+            .brand-title {
+                font-size: 24px;
+            }
+
+            .brand-subtitle {
+                font-size: 14px;
+                margin-bottom: 24px;
+            }
+
+            .brand-features {
+                display: none;
+            }
+
+            .login-form-section {
+                padding: 32px 24px;
+                flex: 1;
+            }
+
+            .form-header h2 {
+                font-size: 24px;
+            }
+
+            .form-header {
+                margin-bottom: 28px;
+            }
+        }
+
+        /* Small mobile */
+        @media (max-width: 400px) {
+            .login-brand {
+                padding: 32px 20px;
+            }
+
+            .login-form-section {
+                padding: 24px 20px;
+            }
+
+            .form-group input {
+                padding: 12px 14px;
+                font-size: 14px;
+            }
+
+            .btn-login {
+                padding: 14px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Left Side - Branding -->
+        <div class="login-brand">
+            <div class="brand-content">
+                <div class="brand-logo">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h1 class="brand-title">家庭财务管家</h1>
+                <p class="brand-subtitle">专业的个人/家庭收支管理与贷款规划工具，让您的财务状况一目了然</p>
+                <ul class="brand-features">
+                    <li>
+                        <i class="fas fa-chart-pie"></i>
+                        <span>全面的收支统计分析</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-landmark"></i>
+                        <span>贷款月供精准计算</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-bullseye"></i>
+                        <span>智能预算规划提醒</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-cloud"></i>
+                        <span>数据云端同步安全</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Right Side - Form -->
+        <div class="login-form-section">
+            <div class="form-header">
+                <h2>欢迎回来</h2>
+                <p>登录您的账户开始管理财务</p>
+            </div>
+
+            <div class="login-tabs">
+                <button class="login-tab active" id="tabLogin" onclick="switchTab('login')">登录</button>
+                <button class="login-tab" id="tabRegister" onclick="switchTab('register')">注册</button>
+            </div>
+
+            <div id="errorMsg" class="error-msg"></div>
+
+            <form id="loginForm" onsubmit="submitForm(event)">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="username" placeholder="请输入用户名" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-login" id="submitBtn">登 录</button>
+            </form>
+
+            <div class="demo-hint">
+                <strong>演示账号：</strong> test / 123456
+            </div>
+
+            <div class="login-guest">
+                <a href="#" onclick="continueAsGuest(event)">暂不登录，直接使用 →</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+
+        function switchTab(tab) {
+            isLoginMode = tab === 'login';
+            document.getElementById('tabLogin').classList.toggle('active', isLoginMode);
+            document.getElementById('tabRegister').classList.toggle('active', !isLoginMode);
+            document.getElementById('submitBtn').textContent = isLoginMode ? '登 录' : '注 册';
+            document.getElementById('errorMsg').style.display = 'none';
+            
+            // Update header text
+            const header = document.querySelector('.form-header h2');
+            const subtext = document.querySelector('.form-header p');
+            if (isLoginMode) {
+                header.textContent = '欢迎回来';
+                subtext.textContent = '登录您的账户开始管理财务';
+            } else {
+                header.textContent = '创建账户';
+                subtext.textContent = '注册一个新账户来同步数据';
+            }
+        }
+
+        function continueAsGuest(e) {
+            e.preventDefault();
+            const guestUser = { id: 'guest', username: '游客', isGuest: true };
+            localStorage.setItem('financeUser', JSON.stringify(guestUser));
+            window.location.href = '/index.html';
+        }
+
+        async function submitForm(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (!username || !password) {
+                errorMsg.textContent = '请填写完整信息';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.textContent = isLoginMode ? '登录中...' : '注册中...';
+            btn.disabled = true;
+
+            try {
+                const endpoint = isLoginMode ? '/api/auth/login' : '/api/auth/register';
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    errorMsg.textContent = data.error || '操作失败';
+                    errorMsg.style.display = 'block';
+                    btn.textContent = isLoginMode ? '登 录' : '注 册';
+                    btn.disabled = false;
+                    return;
+                }
+
+                localStorage.setItem('authToken', data.token);
+                localStorage.setItem('financeUser', JSON.stringify(data.user));
+                window.location.href = '/index.html';
+            } catch (err) {
+                errorMsg.textContent = '网络错误，请稍后重试';
+                errorMsg.style.display = 'block';
+                btn.textContent = isLoginMode ? '登 录' : '注 册';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
